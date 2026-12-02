@@ -18,6 +18,13 @@ const getEntries = (): Record<string, string> => {
   return entries;
 };
 
+/**
+ * Le dice a Chrome a qué botón bajar: en la página 2 al botón "Enviar" (el que va después de "Atrás"); si Google
+ * se queda en la página 1, al botón "Siguiente". Así nunca queda arriba (antes "Enviar" a secas encontraba la palabra
+ * "enviar" del texto del correo en la página 1 y se quedaba arriba).
+ */
+const SCROLL_TO_BUTTON = '#:~:text=Atr%C3%A1s-,Enviar&text=Siguiente';
+
 /** Número al azar que Google usa para identificar este borrador (como el "fbzx" que trae la página del formulario). */
 const randomDraftId = () => '-' + Array.from({ length: 19 }, (_, i) => (i === 0 ? 1 + Math.floor(Math.random() * 9) : Math.floor(Math.random() * 10))).join('');
 
@@ -29,6 +36,7 @@ const randomDraftId = () => '-' + Array.from({ length: 19 }, (_, i) => (i === 0 
  * con todas las respuestas. Google valida la página 1 y devuelve la página 2 ya llena.
  * Se abre como enlace normal (GET) para que el "#:~:text=Enviar" haga que Chrome baje solo hasta ese botón.
  * Historia: GET con "submit" (PR #23/#31) y POST (PR #30/#40) dejaron de funcionar en nov 2026: Google se quedaba en la página 1.
+ * Dic 2026: Google sigue dejando la página 1 en el celular; entonces se baja hasta "Siguiente" (2 toques: Siguiente y Enviar).
  * Debe llamarse directo desde el toque del botón para que el navegador no bloquee la pestaña.
  */
 export const sendPreoperacional = () => {
@@ -42,5 +50,5 @@ export const sendPreoperacional = () => {
     fbzx: draftId,
     continue: '1',
   });
-  window.open(`${PREOP_SUBMIT_URL}?${params.toString()}#:~:text=Enviar`, '_blank', 'noopener');
+  window.open(`${PREOP_SUBMIT_URL}?${params.toString()}${SCROLL_TO_BUTTON}`, '_blank', 'noopener');
 };
