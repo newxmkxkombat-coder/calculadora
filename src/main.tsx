@@ -2,6 +2,10 @@ import React from 'react';
 import ReactDOM from 'react-dom/client';
 import App from './App';
 import './styles.css';
+import { startCloudSync } from './services/cloudSync';
+
+// Se prende antes de mostrar la app, para enterarse de cada dato que se guarde (copia en la nube).
+startCloudSync();
 
 const rootElement = document.getElementById('root');
 if (!rootElement) {

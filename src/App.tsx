@@ -12,6 +12,7 @@ import { useTheme } from './hooks/useTheme';
 import { useZoom } from './hooks/useZoom';
 import { sendPreoperacional } from './services/preoperacional';
 import { BackupManager } from './components/backup/BackupManager';
+import { CloudSyncCard } from './components/cloud/CloudSyncCard';
 import { CalendarModal } from './components/calendar/CalendarModal';
 import { DocumentAlerts } from './components/documents/DocumentAlerts';
 import { DocumentManager } from './components/documents/DocumentManager';
@@ -347,6 +348,7 @@ const App: React.FC = () => {
               setCustomTypes={setCustomMaintenanceTypes}
             />
             <DocumentManager documents={documents} setDocuments={setDocuments} />
+            <CloudSyncCard />
             <BackupManager />
             <SettingsCard theme={theme} onToggleTheme={toggleTheme} zoom={zoom} />
           </>

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react';
+import { compressImage } from '../../utils/image';
 import { ManagedDocument } from '../../types';
 import { DOCUMENT_COMMON_NAMES } from '../../constants';
 import { CameraIcon, IdCardIcon } from '../icons';
@@ -33,9 +34,8 @@ export const DocumentModal: React.FC<DocumentModalProps> = ({ doc, onSave, onClo
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onloadend = () => setFormData(prev => ({ ...prev, imageSrc: reader.result as string }));
-    reader.readAsDataURL(file);
+    // La foto se achica antes de guardarla (ver utils/image.ts).
+    compressImage(file).then(imageSrc => setFormData(prev => ({ ...prev, imageSrc })));
   };
 
   const handleSubmit = (e: React.FormEvent) => {
