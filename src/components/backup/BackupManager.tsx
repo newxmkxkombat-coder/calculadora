@@ -1,26 +1,9 @@
 import React, { useRef, useState } from 'react';
 import { STORAGE_KEYS } from '../../constants';
 import { getLocalDateString } from '../../utils/format';
+import { applyBackup, buildBackup, validateBackup } from '../../utils/backup';
 import { DownloadIcon, LoadIcon, ShieldIcon } from '../icons';
 import { Button, SectionCard } from '../ui';
-
-/** Datos que se guardan en el respaldo (las mismas claves que usa la app en el teléfono). */
-const BACKUP_KEYS = [
-  STORAGE_KEYS.history,
-  STORAGE_KEYS.config,
-  STORAGE_KEYS.documents,
-  STORAGE_KEYS.maintenance,
-  STORAGE_KEYS.customTypes,
-  STORAGE_KEYS.passengerDeduction,
-  STORAGE_KEYS.pocket,
-  STORAGE_KEYS.pocketWords,
-  STORAGE_KEYS.pocketCategories,
-];
-
-/** Claves que deben contener una lista; el resto es un objeto o un texto. */
-const ARRAY_KEYS: string[] = [STORAGE_KEYS.history, STORAGE_KEYS.documents, STORAGE_KEYS.maintenance, STORAGE_KEYS.customTypes, STORAGE_KEYS.pocket, STORAGE_KEYS.pocketCategories];
-
-const BACKUP_APP_ID = 'mi-ganancia';
 
 /**
  * Tipos que acepta Restaurar. Sin esto, Android muestra el selector de fotos/cámara y el .json
@@ -35,33 +18,6 @@ const readLastBackup = (): string | null => {
   } catch {
     return null;
   }
-};
-
-const buildBackup = () => {
-  const data: Record<string, string> = {};
-  for (const key of BACKUP_KEYS) {
-    const value = localStorage.getItem(key);
-    if (value !== null) data[key] = value;
-  }
-  return { app: BACKUP_APP_ID, version: 1, exportedAt: new Date().toISOString(), data };
-};
-
-/** Devuelve un texto de error si el archivo no es un respaldo válido, o null si todo está bien. */
-const validateBackup = (parsed: any): string | null => {
-  if (!parsed || parsed.app !== BACKUP_APP_ID || typeof parsed.data !== 'object' || parsed.data === null) {
-    return 'Este archivo no parece un respaldo de Mi Ganancia.';
-  }
-  for (const [key, value] of Object.entries(parsed.data)) {
-    if (!BACKUP_KEYS.includes(key as any) || typeof value !== 'string') return 'El respaldo tiene datos desconocidos.';
-    if (key === STORAGE_KEYS.passengerDeduction) continue;
-    try {
-      const content = JSON.parse(value);
-      if (ARRAY_KEYS.includes(key) && !Array.isArray(content)) return 'El respaldo está dañado (formato de lista incorrecto).';
-    } catch {
-      return 'El respaldo está dañado (no se pudo leer).';
-    }
-  }
-  return null;
 };
 
 export const BackupManager: React.FC = () => {
@@ -151,10 +107,7 @@ export const BackupManager: React.FC = () => {
     );
     if (!confirmed) return;
 
-    for (const key of BACKUP_KEYS) {
-      if (key in parsed.data) localStorage.setItem(key, parsed.data[key]);
-      else localStorage.removeItem(key);
-    }
+    applyBackup(parsed);
     window.location.reload();
   };
 
